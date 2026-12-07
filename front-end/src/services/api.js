@@ -35,14 +35,15 @@ function mensagemPadrao(status) {
   if (status === 400) return 'Dados inválidos. Verifique os campos informados.'
   if (status === 403) return 'Você não tem permissão para esta ação.'
   if (status === 404) return 'Registro não encontrado.'
+  if (status === 413) return 'O arquivo excede o limite de 100 MB.'
   if (status === 422) return 'Operação não permitida para este pedido.'
   return 'Erro ao comunicar com o servidor.'
 }
 
-export async function api(caminho, { metodo = 'GET', body, params } = {}) {
+export async function api(caminho, { metodo = 'GET', body, params, multipart = false } = {}) {
   const sessao = obterSessao()
   const headers = {}
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  if (body !== undefined && !multipart) headers['Content-Type'] = 'application/json'
   if (sessao?.token) headers.Authorization = `Bearer ${sessao.token}`
 
   let resposta
@@ -50,7 +51,7 @@ export async function api(caminho, { metodo = 'GET', body, params } = {}) {
     resposta = await fetch(montarUrl(caminho, params), {
       method: metodo,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body !== undefined ? (multipart ? body : JSON.stringify(body)) : undefined,
     })
   } catch {
     throw new ApiError(0, ['Não foi possível conectar ao servidor. Verifique sua conexão.'])
@@ -68,7 +69,7 @@ export async function api(caminho, { metodo = 'GET', body, params } = {}) {
 
   let dados
   try {
-    dados = await resposta.json() 
+    dados = await resposta.json()
   } catch {
     dados = null
   }

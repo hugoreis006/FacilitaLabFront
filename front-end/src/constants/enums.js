@@ -147,3 +147,17 @@ export function podeTransicionar(de, para) {
 export function acaoTransicao(de, para) {
   return transicoesDe(de).find((t) => t.para === para)?.acao ?? null
 }
+
+export const TIPOS_ARQUIVO = {
+  STL_ORIGINAL: { label: 'STL original (scan)', badge: 'bg-[#e0f2fe] text-[#0369a1] border-[#bae6fd]' },
+  DESIGN: { label: 'Design (cadista)', badge: 'bg-[#f3e8ff] text-[#7c3aed] border-[#d8b4fe]' },
+}
+
+export const TIPOS_EVENTO = {
+  CRIACAO: { label: 'Criação', badge: 'bg-[#e8f1f9] text-[#2d6a9f] border-[#c5ddf0]' },
+  MUDANCA_ESTADO: { label: 'Mudança de estado', badge: 'bg-[#fff8e1] text-[#b45309] border-[#fcd29a]' },
+  EDICAO: { label: 'Edição', badge: 'bg-[#f0f9f4] text-[#1e7e4a] border-[#b7e4ca]' },
+  UPLOAD: { label: 'Upload', badge: 'bg-[#e0f2fe] text-[#0369a1] border-[#bae6fd]' },
+  COMENTARIO: { label: 'Comentário', badge: 'bg-[#fff0f6] text-[#be185d] border-[#fbcfe8]' },
+}
+

@@ -1,6 +1,6 @@
 import { useId } from 'react';
 
-export function Campo({ label, tipo = 'text', value, onChange, erro, obrigatorio = false, placeholder, autoFocus, maxLength, disabled, lista, opcoes = [], linhas, className = '' }) {
+export function Campo({ label, tipo = 'text', value, onChange, erro, obrigatorio = false, placeholder, autoFocus, maxLength, disabled, lista, opcoes = [], linhas, min, className = '' }) {
   const id = useId();
   const classesBase = `w-full px-3 py-2 rounded-lg border bg-input text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-60 disabled:cursor-not-allowed ${erro ? 'border-danger' : 'border-line'}`;
   const ariaInvalid = erro ? 'true' : undefined;
@@ -21,7 +21,7 @@ export function Campo({ label, tipo = 'text', value, onChange, erro, obrigatorio
     );
   } else {
     controle = (
-      <input id={id} type={tipo} value={value} onChange={onChange} disabled={disabled} required={obrigatorio} placeholder={placeholder} maxLength={maxLength} autoFocus={autoFocus} list={lista} className={classesBase} aria-invalid={ariaInvalid} />
+      <input id={id} type={tipo} value={value} onChange={onChange} disabled={disabled} required={obrigatorio} placeholder={placeholder} maxLength={maxLength} autoFocus={autoFocus} list={lista} min={min} className={classesBase} aria-invalid={ariaInvalid} />
     );
   }
 
