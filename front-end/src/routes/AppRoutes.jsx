@@ -14,6 +14,7 @@ import { NovoUsuario } from '../pages/NovoUsuario'
 import { EditarUsuario } from '../pages/EditarUsuario'
 import { NovoPedido } from '../pages/NovoPedido'
 import { MeusPedidos } from '../pages/MeusPedidos'
+import { DetalhePedido } from '../pages/DetalhePedido'
 
 function RedirecionarParaHome() {
   const { perfil } = useAuth()
@@ -27,7 +28,7 @@ export function AppRoutes() {
         <Route path="/" element={<Login />} />
         <Route path="/login" element={<Login />} />
         <Route path="/recuperar-senha" element={<RecuperarSenha />} />
-       <Route path="/redefinir-senha" element={<RedefinirSenha />} />
+        <Route path="/redefinir-senha" element={<RedefinirSenha />} />
         <Route path="/app/403" element={<AcessoNegado />} />
         <Route path="/app" element={<RedirecionarParaHome />} />
         <Route path="*" element={<NaoEncontrada />} />
@@ -67,7 +68,7 @@ export function AppRoutes() {
             </Route>
 
             <Route element={<ProtectedRoute />}>
-              <Route path="/app/pedidos/:id" element={<PaginaEmConstrucao titulo="Detalhe do Pedido" />} />
+              <Route path="/app/pedidos/:id" element={<DetalhePedido />} />
               <Route path="/app/pedidos/:id/editar" element={<PaginaEmConstrucao titulo="Editar Pedido" />} />
               <Route path="/app/perfil" element={<PaginaEmConstrucao titulo="Perfil" />} />
             </Route>

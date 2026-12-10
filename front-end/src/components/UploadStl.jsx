@@ -104,6 +104,7 @@ export function UploadStl({ pedidoId, modo = 'criar', podeEnviar = true, onArqui
         toast.sucesso('Arquivo enviado com sucesso.');
         remover();
         await recarregar();
+        onArquivoEnviado?.();
       }
     } catch (err) {
       setErro(err instanceof ApiError ? err.mensagens[0] : 'Erro ao enviar arquivo.');

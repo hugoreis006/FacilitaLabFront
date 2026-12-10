@@ -161,3 +161,9 @@ export const TIPOS_EVENTO = {
   COMENTARIO: { label: 'Comentário', badge: 'bg-[#fff0f6] text-[#be185d] border-[#fbcfe8]' },
 }
 
+const REGEX_ESTADOS = new RegExp(`\\b(${Object.keys(ESTADOS).join('|')})\\b`, 'g')
+
+export function traduzirEstados(texto) {
+  if (!texto) return ''
+  return texto.replace(REGEX_ESTADOS, (chave) => ESTADOS[chave].label)
+}
