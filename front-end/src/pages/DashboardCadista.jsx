@@ -82,6 +82,7 @@ export function DashboardCadista() {
 
   const colunasPrazo = [
     { chave: 'id', rotulo: 'Nº', render: (v) => <span className="font-medium">#{v}</span> },
+    { chave: 'nomePaciente', rotulo: 'Paciente', render: (v) => v || '—' },
     { chave: 'nomeDentista', rotulo: 'Dentista', render: (v) => v || '—' },
     { chave: 'tipoProtese', rotulo: 'Tipo', render: (v) => v || '—' },
     { chave: 'estado', rotulo: 'Estado', render: (v) => <EstadoBadge estado={v} /> },

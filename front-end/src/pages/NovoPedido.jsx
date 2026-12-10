@@ -19,6 +19,7 @@ export function NovoPedido() {
   const [arquivoErro, setArquivoErro] = useState('');
 
   const valoresIniciais = {
+    nomePaciente: '',
     cor: '',
     tipoProtese: '',
     material: '',
@@ -62,7 +63,10 @@ export function NovoPedido() {
         <UploadStl
           modo="criar"
           podeEnviar
-          onArquivoEnviado={(f) => { setArquivoStl(f); setArquivoErro(''); }}
+          onArquivoEnviado={(f) => {
+            setArquivoStl(f);
+            setArquivoErro('');
+          }}
         />
       }
       arquivoErro={arquivoErro}

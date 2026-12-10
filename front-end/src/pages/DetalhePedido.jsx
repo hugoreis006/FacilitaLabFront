@@ -264,6 +264,7 @@ function DetalheConteudo({ id }) {
       <div className="grid gap-6 lg:grid-cols-2">
         <Card titulo="Dados do pedido">
           <dl className="grid gap-5 sm:grid-cols-2">
+            <Item rotulo="Paciente">{pedido.nomePaciente ?? '—'}</Item>
             <Item rotulo="Tipo de prótese">{labelDe(TIPOS_PROTESE, pedido.tipoProtese)}</Item>
             <Item rotulo="Material">{labelDe(MATERIAIS, pedido.material)}</Item>
             <Item rotulo="Cor / Shade">{pedido.cor}</Item>

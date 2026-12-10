@@ -92,6 +92,7 @@ export function PedidosGeral() {
     const lista = pedidos.filter((p) => {
       const matchBusca = !termo
         || String(p.id).includes(termo)
+        || (p.nomePaciente ?? '').toLowerCase().includes(termo)
         || (p.nomeDentista ?? '').toLowerCase().includes(termo)
         || (p.observacoes ?? '').toLowerCase().includes(termo);
       const matchEstado = !filtroEstado || p.estado === filtroEstado;
@@ -129,6 +130,7 @@ export function PedidosGeral() {
   const colunas = [
     { chave: 'id', rotulo: 'Nº', render: (v) => <span className="font-medium">#{v}</span> },
     { chave: 'nomeDentista', rotulo: 'Dentista', render: (v) => v || '—' },
+    { chave: 'nomePaciente', rotulo: 'Paciente', render: (v) => v || '—' },
     { chave: 'tipoProtese', rotulo: 'Tipo', render: (v) => labelDe(TIPOS_PROTESE, v) },
     { chave: 'material', rotulo: 'Material', render: (v) => labelDe(MATERIAIS, v) },
     { chave: 'estado', rotulo: 'Estado', render: (v) => <EstadoBadge estado={v} /> },
@@ -262,7 +264,7 @@ export function PedidosGeral() {
               type="search"
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
-              placeholder="Buscar por número, dentista ou observações…"
+              placeholder="Buscar por número, paciente, dentista ou observações…"
               className="w-full pl-9 pr-3 py-2.5 bg-input border border-line rounded-lg text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent text-sm"
             />
           </div>
