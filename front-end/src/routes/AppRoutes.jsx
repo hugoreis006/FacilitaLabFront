@@ -17,6 +17,7 @@ import { MeusPedidos } from '../pages/MeusPedidos'
 import { DetalhePedido } from '../pages/DetalhePedido'
 import { EditarPedido } from '../pages/EditarPedido'
 import { DashboardDentista } from '../pages/DashboardDentista'
+import { PedidosGeral } from '../pages/PedidosGeral'
 
 function RedirecionarParaHome() {
   const { perfil } = useAuth()
@@ -66,7 +67,7 @@ export function AppRoutes() {
             </Route>
 
             <Route element={<ProtectedRoute perfis={['GESTOR', 'RECEPCAO', 'CADISTA']} />}>
-              <Route path="/app/pedidos" element={<PaginaEmConstrucao titulo="Pedidos" />} />
+              <Route path="/app/pedidos" element={<PedidosGeral />} />
             </Route>
 
             <Route element={<ProtectedRoute />}>
