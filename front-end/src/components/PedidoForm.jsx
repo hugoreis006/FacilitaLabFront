@@ -5,6 +5,7 @@ import { TIPOS_PROTESE, MATERIAIS, PRIORIDADES, listaDe } from '../constants/enu
 import { Card } from './Card';
 import { Campo } from './Campo';
 
+const PACIENTE_MAX = 100;
 const COR_MAX = 50;
 const OBS_MAX = 500;
 
@@ -15,6 +16,13 @@ function amanha() {
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const dia = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${dia}`;
+}
+
+function validarNomePaciente(v) {
+  if (v && v.length > PACIENTE_MAX) {
+    return `Nome do paciente deve ter no máximo ${PACIENTE_MAX} caracteres.`;
+  }
+  return '';
 }
 
 function validarCor(v) {
@@ -75,7 +83,10 @@ export const PedidoForm = forwardRef(function PedidoForm({
   textoBotao,
   textoEnviando,
 }, ref) {
-  const [form, setForm] = useState(valoresIniciais);
+  const [form, setForm] = useState({
+    nomePaciente: '',
+    ...valoresIniciais,
+  });
   const [erros, setErros] = useState({});
 
   useImperativeHandle(ref, () => ({
@@ -103,6 +114,7 @@ export const PedidoForm = forwardRef(function PedidoForm({
 
   function validarTudo() {
     const validacoes = {
+      nomePaciente: validarNomePaciente(form.nomePaciente),
       cor: validarCor(form.cor),
       tipoProtese: validarTipo(form.tipoProtese),
       material: validarMaterial(form.material),
@@ -123,12 +135,13 @@ export const PedidoForm = forwardRef(function PedidoForm({
     e.preventDefault();
     if (!validarTudo()) return;
     const body = {
+      nomePaciente: (form.nomePaciente || '').trim() || null,
       cor: form.cor.trim(),
       tipoProtese: form.tipoProtese,
       material: form.material,
       prioridade: form.prioridade || 'NORMAL',
       prazoEntrega: form.prazoEntrega,
-      observacoes: form.observacoes.trim() || null,
+      observacoes: (form.observacoes || '').trim() || null,
       dentistaId: Number(form.dentistaId),
     };
     await onSubmit(body);
@@ -161,6 +174,16 @@ export const PedidoForm = forwardRef(function PedidoForm({
             )}
 
             <div className="space-y-5">
+              <Campo
+                label="Nome do paciente"
+                value={form.nomePaciente || ''}
+                onChange={handleChange('nomePaciente')}
+                erro={erros.nomePaciente}
+                placeholder="Ex.: Maria Silva"
+                maxLength={PACIENTE_MAX}
+                autoFocus
+              />
+
               <div className="grid gap-5 sm:grid-cols-2">
                 <Campo
                   label="Cor / Shade"
@@ -170,7 +193,6 @@ export const PedidoForm = forwardRef(function PedidoForm({
                   erro={erros.cor}
                   placeholder="Ex.: A2"
                   maxLength={COR_MAX}
-                  autoFocus
                 />
                 <Campo
                   label="Prazo de entrega"

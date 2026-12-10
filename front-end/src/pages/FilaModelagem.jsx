@@ -92,6 +92,7 @@ export function FilaModelagem() {
 
   const colunas = [
     { chave: 'id', rotulo: 'Nº', render: (v) => <span className="font-medium">#{v}</span> },
+    { chave: 'nomePaciente', rotulo: 'Paciente', render: (v) => v || '—' },
     { chave: 'nomeDentista', rotulo: 'Dentista', render: (v) => v || '—' },
     { chave: 'tipoProtese', rotulo: 'Tipo', render: (v) => v || '—' },
     { chave: 'material', rotulo: 'Material', render: (v) => v || '—' },

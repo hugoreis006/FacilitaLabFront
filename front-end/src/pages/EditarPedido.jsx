@@ -13,6 +13,7 @@ import { Card } from '../components/Card';
 import { useToast } from '../components/Toast';
 
 const VALORES_VAZIOS = {
+  nomePaciente: '',
   cor: '',
   tipoProtese: '',
   material: '',
@@ -53,6 +54,7 @@ export function EditarPedido() {
         const pedido = await obterPedido(id);
         if (cancelado) return;
         setValores({
+          nomePaciente: pedido.nomePaciente ?? '',
           cor: pedido.cor ?? '',
           tipoProtese: pedido.tipoProtese ?? '',
           material: pedido.material ?? '',
