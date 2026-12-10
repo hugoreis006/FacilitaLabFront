@@ -1,11 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { RefreshCw, Loader2, AlertCircle, Clock, FilePlus } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { RefreshCw, Loader2, AlertCircle, Clock, ClipboardList, Layers, CheckCircle2, XCircle, Plus, ArrowRight } from 'lucide-react';
 import { listarPedidosPorDentista } from '../services/pedidoService';
 import { ApiError } from '../services/api';
-import { ESTADOS, TIPOS_PROTESE, MATERIAIS, labelDe } from '../constants/enums';
-import { formatarData, formatarDataHora } from '../utils/formatadores';
+import { useAuth } from '../context/AuthContext';
+import { formatarDataHora } from '../utils/formatadores';
 import { Card } from '../components/Card';
 import { EstadoBadge } from '../components/EstadoBadge';
 import { PrioridadeBadge } from '../components/PrioridadeBadge';
@@ -13,22 +12,42 @@ import { IndicadorPrazo } from '../components/IndicadorPrazo';
 import { Tabela } from '../components/Tabela';
 import { usePolling } from '../hooks/usePolling';
 
+const ESTADOS_EM_ANDAMENTO = [
+  'AGUARDANDO_TRIAGEM',
+  'EM_ANALISE',
+  'EM_MODELAGEM',
+  'AGUARDANDO_APROVACAO_DESIGN',
+  'EM_CORRECAO',
+  'USINAGEM',
+];
+
 export function DashboardDentista() {
-  const { id } = useAuth();
   const navigate = useNavigate();
+  const { id: dentistaId } = useAuth();
+
   const [pedidos, setPedidos] = useState([]);
   const [erro, setErro] = useState('');
   const [carregando, setCarregando] = useState(true);
+  const ultimoDentistaRef = useRef(dentistaId);
 
   async function buscar() {
+    if (ultimoDentistaRef.current !== dentistaId) {
+      ultimoDentistaRef.current = dentistaId;
+      setCarregando(true);
+    }
     try {
-      const lista = await listarPedidosPorDentista(id);
+      if (!dentistaId) {
+        setPedidos([]);
+        setErro('');
+        return;
+      }
+      const lista = await listarPedidosPorDentista(dentistaId);
       setPedidos(Array.isArray(lista) ? lista : []);
       setErro('');
     } catch (e) {
       if (pedidos.length === 0) {
         if (e instanceof ApiError) {
-          setErro(e.mensagens[0] ?? 'Erro ao carregar pedidos.');
+          setErro(e.mensagens[0] ?? 'Erro ao carregar seus pedidos.');
         } else {
           setErro('Não foi possível conectar ao servidor. Tente novamente.');
         }
@@ -40,43 +59,44 @@ export function DashboardDentista() {
 
   const { ultimaAtualizacao, atualizando, atualizarAgora } = usePolling(buscar, 30000);
 
-  const total = pedidos.length;
-  const aguardando = pedidos.filter((p) => ESTADOS[p.estado]?.grupo === 'aguardando').length;
-  const emProducao = pedidos.filter((p) => ESTADOS[p.estado]?.grupo === 'producao').length;
-  const finalizados = pedidos.filter((p) => p.estado === 'FINALIZADO').length;
+  const totalPedidos = pedidos.length;
+  const emAndamento = pedidos.filter((p) => ESTADOS_EM_ANDAMENTO.includes(p.estado));
+  const aguardandoAprovacao = pedidos.filter((p) => p.estado === 'AGUARDANDO_APROVACAO_DESIGN');
+  const finalizados = pedidos.filter((p) => p.estado === 'FINALIZADO');
+  const cancelados = pedidos.filter((p) => p.estado === 'CANCELADO');
 
-  const recentes = [...pedidos]
-    .sort((a, b) => new Date(b.dataCriacao) - new Date(a.dataCriacao))
+  const pedidosRecentes = [...pedidos]
+    .sort((a, b) => {
+      const idA = Number(a.id) || 0;
+      const idB = Number(b.id) || 0;
+      if (idB !== idA) return idB - idA;
+      const prazoA = a.prazoEntrega ? new Date(a.prazoEntrega + 'T00:00:00').getTime() : 0;
+      const prazoB = b.prazoEntrega ? new Date(b.prazoEntrega + 'T00:00:00').getTime() : 0;
+      return prazoB - prazoA;
+    })
     .slice(0, 10);
 
-  const colunas = [
+  function ver(pedido) {
+    navigate(`/app/pedidos/${pedido.id}`);
+  }
+
+  const colunasRecentes = [
     { chave: 'id', rotulo: 'Nº', render: (v) => <span className="font-medium">#{v}</span> },
-    { chave: 'tipoProtese', rotulo: 'Tipo', render: (v) => labelDe(TIPOS_PROTESE, v) },
-    { chave: 'material', rotulo: 'Material', render: (v) => labelDe(MATERIAIS, v) },
+    { chave: 'nomePaciente', rotulo: 'Paciente', render: (v) => v || '—' },
+    { chave: 'tipoProtese', rotulo: 'Tipo', render: (v) => v || '—' },
     { chave: 'estado', rotulo: 'Estado', render: (v) => <EstadoBadge estado={v} /> },
     { chave: 'prioridade', rotulo: 'Prioridade', render: (v) => <PrioridadeBadge prioridade={v} /> },
     { chave: 'prazoEntrega', rotulo: 'Prazo', render: (v) => <IndicadorPrazo prazo={v} /> },
-    { chave: 'dataCriacao', rotulo: 'Criado em', render: (v) => <span className="text-muted whitespace-nowrap">{formatarData(v)}</span> },
   ];
-
-  function verDetalhe(pedido) {
-    navigate(`/app/pedidos/${pedido.id}`);
-  }
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-ink">Meu Dashboard</h1>
-          <p className="text-sm text-muted mt-1">Visão geral dos seus pedidos</p>
+          <h1 className="text-2xl font-bold text-ink">Dashboard do Dentista</h1>
+          <p className="text-sm text-muted mt-1">Acompanhe seus pedidos, aprovações de design e prazos</p>
         </div>
         <div className="flex items-center gap-3 flex-wrap">
-          <Link
-            to="/app/pedidos/novo"
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-accent hover:bg-accent-strong text-white font-medium rounded-lg text-sm transition shadow-card"
-          >
-            <FilePlus className="w-4 h-4" /> Novo pedido
-          </Link>
           {ultimaAtualizacao && (
             <span className="text-xs text-muted flex items-center gap-1 whitespace-nowrap">
               <Clock className="w-3.5 h-3.5" />
@@ -121,35 +141,81 @@ export function DashboardDentista() {
         </Card>
       ) : (
         <>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
             <div className="bg-card border border-line rounded-2xl shadow-card p-5">
-              <p className="text-sm text-muted">Total de pedidos</p>
-              <p className="text-3xl font-bold text-ink mt-2">{total}</p>
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-muted">Total de pedidos</p>
+                <ClipboardList className="w-5 h-5 text-muted" />
+              </div>
+              <p className="text-3xl font-bold text-ink mt-2">{totalPedidos}</p>
             </div>
             <div className="bg-card border border-line rounded-2xl shadow-card p-5">
-              <p className="text-sm text-muted">Aguardando</p>
-              <p className="text-3xl font-bold text-ink mt-2">{aguardando}</p>
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-muted">Em andamento</p>
+                <Layers className="w-5 h-5 text-muted" />
+              </div>
+              <p className="text-3xl font-bold text-ink mt-2">{emAndamento.length}</p>
             </div>
             <div className="bg-card border border-line rounded-2xl shadow-card p-5">
-              <p className="text-sm text-muted">Em produção</p>
-              <p className="text-3xl font-bold text-ink mt-2">{emProducao}</p>
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-muted">Aguardando aprovação</p>
+                <Clock className="w-5 h-5 text-accent" />
+              </div>
+              <p className="text-3xl font-bold text-ink mt-2">{aguardandoAprovacao.length}</p>
             </div>
             <div className="bg-card border border-line rounded-2xl shadow-card p-5">
-              <p className="text-sm text-muted">Finalizados</p>
-              <p className="text-3xl font-bold text-ink mt-2">{finalizados}</p>
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-muted">Finalizados</p>
+                <CheckCircle2 className="w-5 h-5 text-success" />
+              </div>
+              <p className="text-3xl font-bold text-ink mt-2">{finalizados.length}</p>
+            </div>
+            <div className="bg-card border border-line rounded-2xl shadow-card p-5 col-span-2 lg:col-span-1">
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-muted">Cancelados</p>
+                <XCircle className="w-5 h-5 text-danger" />
+              </div>
+              <p className="text-3xl font-bold text-ink mt-2">{cancelados.length}</p>
             </div>
           </div>
 
-          <Card titulo="Pedidos recentes">
+          <Card titulo="Atalhos">
+            <div className="flex flex-wrap gap-3">
+              <Link
+                to="/app/pedidos/novo"
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-accent hover:bg-accent-strong text-white font-medium rounded-lg text-sm transition shadow-card"
+              >
+                <Plus className="w-4 h-4" /> Novo pedido
+              </Link>
+              <Link
+                to="/app/meus-pedidos"
+                className="inline-flex items-center gap-2 px-4 py-2.5 border border-line text-ink hover:bg-canvas font-medium rounded-lg text-sm transition"
+              >
+                Ver meus pedidos
+              </Link>
+            </div>
+          </Card>
+
+          <Card
+            titulo={`Pedidos recentes (${pedidosRecentes.length})`}
+            acoes={
+              <Link
+                to="/app/meus-pedidos"
+                className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+              >
+                Ver todos <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            }
+          >
             <Tabela
-              colunas={colunas}
-              dados={recentes}
+              colunas={colunasRecentes}
+              dados={pedidosRecentes}
               carregando={false}
-              vazioTexto="Você ainda não tem pedidos. Clique em 'Novo pedido' para criar o primeiro."
+              vazioTexto="Você ainda não possui pedidos cadastrados."
               acoes={(linha) => (
                 <button
                   type="button"
-                  onClick={() => verDetalhe(linha)}
+                  onClick={() => ver(linha)}
                   className="text-accent text-sm font-medium hover:underline"
                 >
                   Ver
