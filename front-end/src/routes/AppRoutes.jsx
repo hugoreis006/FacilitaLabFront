@@ -15,6 +15,7 @@ import { EditarUsuario } from '../pages/EditarUsuario'
 import { NovoPedido } from '../pages/NovoPedido'
 import { MeusPedidos } from '../pages/MeusPedidos'
 import { DetalhePedido } from '../pages/DetalhePedido'
+import { EditarPedido } from '../pages/EditarPedido'
 
 function RedirecionarParaHome() {
   const { perfil } = useAuth()
@@ -69,7 +70,7 @@ export function AppRoutes() {
 
             <Route element={<ProtectedRoute />}>
               <Route path="/app/pedidos/:id" element={<DetalhePedido />} />
-              <Route path="/app/pedidos/:id/editar" element={<PaginaEmConstrucao titulo="Editar Pedido" />} />
+              <Route path="/app/pedidos/:id/editar" element={<EditarPedido />} />
               <Route path="/app/perfil" element={<PaginaEmConstrucao titulo="Perfil" />} />
             </Route>
           </Route>
