@@ -22,6 +22,7 @@ import { Triagem } from '../pages/Triagem'
 import { DashboardRecepcao } from '../pages/DashboardRecepcao'
 import { DashboardGestor } from '../pages/DashboardGestor'
 import { Producao } from '../pages/Producao'
+import { FilaModelagem } from '../pages/FilaModelagem'
 
 function RedirecionarParaHome() {
   const { perfil } = useAuth()
@@ -60,7 +61,7 @@ export function AppRoutes() {
 
             <Route element={<ProtectedRoute perfis={['CADISTA']} />}>
               <Route path="/app/dashboard-cadista" element={<PaginaEmConstrucao titulo="Dashboard do Cadista" />} />
-              <Route path="/app/fila-modelagem" element={<PaginaEmConstrucao titulo="Fila de Modelagem" />} />
+              <Route path="/app/fila-modelagem" element={<FilaModelagem />} />
             </Route>
 
             <Route element={<ProtectedRoute perfis={['GESTOR', 'RECEPCAO']} />}>
