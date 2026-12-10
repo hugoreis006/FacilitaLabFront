@@ -88,6 +88,7 @@ export function DashboardGestor() {
 
   const colunasAtencao = [
     { chave: 'id', rotulo: 'Nº', render: (v) => <span className="font-medium">#{v}</span> },
+    { chave: 'nomePaciente', rotulo: 'Paciente', render: (v) => v || '—' },
     { chave: 'nomeDentista', rotulo: 'Dentista', render: (v) => v || '—' },
     { chave: 'estado', rotulo: 'Estado', render: (v) => <EstadoBadge estado={v} /> },
     { chave: 'prioridade', rotulo: 'Prioridade', render: (v) => <PrioridadeBadge prioridade={v} /> },

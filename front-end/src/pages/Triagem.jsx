@@ -179,6 +179,9 @@ export function Triagem() {
                         <span className="text-sm text-ink">{p.nomeDentista || '—'}</span>
                         <PrioridadeBadge prioridade={p.prioridade} />
                       </div>
+                      <p className="text-xs text-muted mt-1">
+                        Paciente: <span className="text-ink">{p.nomePaciente || '—'}</span>
+                      </p>
                       <div className="flex items-center gap-3 mt-1 text-xs text-muted flex-wrap">
                         <IndicadorPrazo prazo={p.prazoEntrega} />
                         <span>·</span>
@@ -228,6 +231,9 @@ export function Triagem() {
                           <span className="text-muted">·</span>
                           <span className="text-sm text-ink">{p.nomeDentista || '—'}</span>
                         </div>
+                        <p className="text-xs text-muted mt-1">
+                          Paciente: <span className="text-ink">{p.nomePaciente || '—'}</span>
+                        </p>
                         {p.motivoDevolucao && (
                           <p className="text-xs text-muted mt-1 whitespace-pre-line">
                             Motivo: {p.motivoDevolucao}
