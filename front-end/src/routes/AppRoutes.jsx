@@ -20,6 +20,7 @@ import { DashboardDentista } from '../pages/DashboardDentista'
 import { PedidosGeral } from '../pages/PedidosGeral'
 import { Triagem } from '../pages/Triagem'
 import { DashboardRecepcao } from '../pages/DashboardRecepcao'
+import { DashboardGestor } from '../pages/DashboardGestor'
 
 function RedirecionarParaHome() {
   const { perfil } = useAuth()
@@ -41,7 +42,7 @@ export function AppRoutes() {
         <Route element={<ProtectedRoute />}>
           <Route element={<Layout />}>
             <Route element={<ProtectedRoute perfis={['GESTOR']} />}>
-              <Route path="/app/dashboard" element={<PaginaEmConstrucao titulo="Dashboard do Gestor" />} />
+              <Route path="/app/dashboard" element={<DashboardGestor />} />
               <Route path="/app/relatorios" element={<PaginaEmConstrucao titulo="Relatórios" />} />
             </Route>
 
@@ -54,7 +55,7 @@ export function AppRoutes() {
             <Route element={<ProtectedRoute perfis={['RECEPCAO']} />}>
               <Route path="/app/dashboard-recepcao" element={<DashboardRecepcao />} />
               <Route path="/app/triagem" element={<Triagem />} />
-            </Route>
+            </Route> 
 
             <Route element={<ProtectedRoute perfis={['CADISTA']} />}>
               <Route path="/app/dashboard-cadista" element={<PaginaEmConstrucao titulo="Dashboard do Cadista" />} />
