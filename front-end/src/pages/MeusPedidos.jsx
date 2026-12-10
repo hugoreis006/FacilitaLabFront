@@ -65,6 +65,7 @@ export function MeusPedidos() {
   const [atualizadoEm, setAtualizadoEm] = useState(null);
   const [tentativa, setTentativa] = useState(0);
 
+  const [busca, setBusca] = useState('');
   const [ordem, setOrdem] = useState('recente');
   const [grupo, setGrupo] = useState('');
   const [estado, setEstado] = useState('');
@@ -122,16 +123,24 @@ export function MeusPedidos() {
     .map((e) => ({ valor: e.valor, rotulo: e.label }));
 
   const visiveis = useMemo(() => {
-    const filtrados = pedidos.filter(
-      (p) => (!grupo || ESTADOS[p.estado]?.grupo === grupo) && (!estado || p.estado === estado)
-    );
+    const termo = busca.trim().toLowerCase();
+    const filtrados = pedidos.filter((p) => {
+      if (grupo && ESTADOS[p.estado]?.grupo !== grupo) return false;
+      if (estado && p.estado !== estado) return false;
+      if (!termo) return true;
+      const idStr = p.id != null ? String(p.id).toLowerCase() : '';
+      const pacienteStr = (p.nomePaciente ?? '').toLowerCase();
+      const tipoStr = (p.tipoProtese ?? '').toLowerCase();
+      return idStr.includes(termo) || pacienteStr.includes(termo) || tipoStr.includes(termo);
+    });
     return ordenar(filtrados, ordem);
-  }, [pedidos, grupo, estado, ordem]);
+  }, [pedidos, busca, grupo, estado, ordem]);
 
-  const filtrosAtivos = Boolean(grupo || estado);
+  const filtrosAtivos = Boolean(busca.trim() || grupo || estado);
 
   const colunas = [
     { chave: 'id', rotulo: 'Nº', render: (v) => <span className="font-medium">#{v}</span> },
+    { chave: 'nomePaciente', rotulo: 'Paciente', render: (v) => v || '—' },
     { chave: 'tipoProtese', rotulo: 'Tipo', render: (v) => labelDe(TIPOS_PROTESE, v) },
     { chave: 'material', rotulo: 'Material', render: (v) => labelDe(MATERIAIS, v) },
     { chave: 'cor', rotulo: 'Cor' },
@@ -168,7 +177,13 @@ export function MeusPedidos() {
       </div>
 
       <Card>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
+          <Campo
+            label="Buscar"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Nº, paciente ou tipo…"
+          />
           <Campo
             label="Grupo"
             tipo="select"
@@ -203,6 +218,7 @@ export function MeusPedidos() {
               <button
                 type="button"
                 onClick={() => {
+                  setBusca('');
                   setGrupo('');
                   setEstado('');
                 }}
