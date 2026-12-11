@@ -24,6 +24,7 @@ import { DashboardGestor } from '../pages/DashboardGestor'
 import { Producao } from '../pages/Producao'
 import { FilaModelagem } from '../pages/FilaModelagem'
 import { DashboardCadista } from '../pages/DashboardCadista'
+import { Perfil } from '../pages/Perfil'
 
 function RedirecionarParaHome() {
   const { perfil } = useAuth()
@@ -79,7 +80,7 @@ export function AppRoutes() {
             <Route element={<ProtectedRoute />}>
               <Route path="/app/pedidos/:id" element={<DetalhePedido />} />
               <Route path="/app/pedidos/:id/editar" element={<EditarPedido />} />
-              <Route path="/app/perfil" element={<PaginaEmConstrucao titulo="Perfil" />} />
+              <Route path="/app/perfil" element={<Perfil />} />
             </Route>
           </Route>
         </Route>
