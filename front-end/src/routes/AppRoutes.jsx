@@ -4,7 +4,6 @@ import { Layout } from '../components/Layout'
 import { Login } from '../pages/Login'
 import { AcessoNegado } from '../pages/AcessoNegado'
 import { NaoEncontrada } from '../pages/NaoEncontrada'
-import { PaginaEmConstrucao } from '../pages/PaginaEmConstrucao'
 import { useAuth } from '../context/AuthContext'
 import { rotaInicialPorPerfil } from '../services/authService'
 import { RecuperarSenha } from '../pages/RecuperarSenha'
@@ -25,6 +24,7 @@ import { Producao } from '../pages/Producao'
 import { FilaModelagem } from '../pages/FilaModelagem'
 import { DashboardCadista } from '../pages/DashboardCadista'
 import { Perfil } from '../pages/Perfil'
+import { Relatorios } from '../pages/Relatorios'
 
 function RedirecionarParaHome() {
   const { perfil } = useAuth()
@@ -47,7 +47,7 @@ export function AppRoutes() {
           <Route element={<Layout />}>
             <Route element={<ProtectedRoute perfis={['GESTOR']} />}>
               <Route path="/app/dashboard" element={<DashboardGestor />} />
-              <Route path="/app/relatorios" element={<PaginaEmConstrucao titulo="Relatórios" />} />
+              <Route path="/app/relatorios" element={<Relatorios />} />
             </Route>
 
             <Route element={<ProtectedRoute perfis={['DENTISTA']} />}>
