@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { AlertTriangle, Loader2 } from 'lucide-react';
 import { ApiError } from '../services/api';
 
-const MAX = 500;
+const MAX_PADRAO = 500;
 
 export function MotivoDialog({
   aberto,
   titulo = 'Confirmar ação',
+  descricao,
+  max = MAX_PADRAO,
   label = 'Motivo',
   placeholder = 'Descreva o motivo…',
   textoConfirmar = 'Confirmar',
@@ -78,6 +80,7 @@ export function MotivoDialog({
           <AlertTriangle className="w-6 h-6 text-amber-500 shrink-0" />
           <div className="flex-1">
             <h3 className="text-ink font-semibold text-base">{titulo}</h3>
+            {descricao && <p className="text-muted text-sm mt-2">{descricao}</p>}
           </div>
         </div>
 
@@ -88,7 +91,7 @@ export function MotivoDialog({
               value={texto}
               onChange={(e) => { setTexto(e.target.value); if (erro) setErro(''); }}
               placeholder={placeholder}
-              maxLength={MAX}
+              maxLength={max}
               rows={4}
               autoFocus
               disabled={carregando}
@@ -96,7 +99,7 @@ export function MotivoDialog({
             />
             <div className="flex justify-between mt-1">
               <p className="text-xs text-danger">{erro}</p>
-              <p className="text-xs text-muted">{texto.length}/{MAX}</p>
+              <p className="text-xs text-muted">{texto.length}/{max}</p>
             </div>
           </div>
 

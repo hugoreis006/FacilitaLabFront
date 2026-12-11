@@ -42,20 +42,17 @@ export function AcoesPedido({ pedido, perfil, onAtualizado }) {
 
   const [dialogo, setDialogo] = useState(null);
   const [executando, setExecutando] = useState(false);
-  const [erroDialogo, setErroDialogo] = useState('');
 
   const acoes = acoesDisponiveis(pedido, perfil);
   if (acoes.length === 0) return null;
 
   function abrir(acao) {
-    setErroDialogo('');
     setDialogo(acao);
   }
 
   function fechar() {
     if (executando) return;
     setDialogo(null);
-    setErroDialogo('');
   }
 
   function mensagemDe(err) {
@@ -90,7 +87,6 @@ export function AcoesPedido({ pedido, perfil, onAtualizado }) {
 
   async function confirmarMotivo(texto) {
     setExecutando(true);
-    setErroDialogo('');
     try {
       if (dialogo.chave === 'devolver') await devolverPedido(pedido.id, texto);
       else await rejeitarDesign(pedido.id, texto);
@@ -98,8 +94,8 @@ export function AcoesPedido({ pedido, perfil, onAtualizado }) {
       setDialogo(null);
       onAtualizado?.();
     } catch (err) {
-      setErroDialogo(mensagemDe(err));
       aposErro(err);
+      throw err;
     } finally {
       setExecutando(false);
     }
@@ -128,14 +124,14 @@ export function AcoesPedido({ pedido, perfil, onAtualizado }) {
 
       {dialogo && dialogo.tipo === 'motivo' && (
         <MotivoDialog
+          aberto
           titulo={dialogo.titulo}
           descricao={dialogo.descricao}
-          campo={dialogo.campo}
+          label={dialogo.campo}
           placeholder={dialogo.placeholder}
           max={dialogo.max}
           textoConfirmar={dialogo.textoConfirmar}
           carregando={executando}
-          erro={erroDialogo}
           onConfirmar={confirmarMotivo}
           onCancelar={fechar}
         />
