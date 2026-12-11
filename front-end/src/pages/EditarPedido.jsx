@@ -9,6 +9,7 @@ import { listarUsuariosPorPerfil } from '../services/usuarioService';
 import { ApiError } from '../services/api';
 import { tratarErroDeFormulario } from '../utils/errosApi';
 import { mapearErroParaCampoPedido } from '../utils/pedidoErros';
+import { podeEnviarArquivo } from '../utils/permissoesPedido';
 import { Card } from '../components/Card';
 import { useToast } from '../components/Toast';
 
@@ -23,12 +24,6 @@ const VALORES_VAZIOS = {
   dentistaId: '',
   estado: '',
 };
-
-function podeEnviarArquivoStl(estado, perfil) {
-  if (perfil === 'DENTISTA') return estado === 'AGUARDANDO_INFORMACOES';
-  if (perfil === 'CADISTA') return estado === 'EM_MODELAGEM' || estado === 'EM_CORRECAO';
-  return false;
-}
 
 export function EditarPedido() {
   const { id } = useParams();
@@ -45,6 +40,7 @@ export function EditarPedido() {
   const [erroGeral, setErroGeral] = useState('');
 
   const precisaDentistas = perfilLogado === 'RECEPCAO' || perfilLogado === 'GESTOR';
+  const rotaVoltarLista = perfilLogado === 'DENTISTA' ? '/app/meus-pedidos' : '/app/pedidos';
 
   useEffect(() => {
     if (!id) return;
@@ -126,7 +122,7 @@ export function EditarPedido() {
     return (
       <div className="space-y-6">
         <div>
-          <Link to="/app/pedidos" className="inline-flex items-center gap-1 text-sm text-muted hover:text-accent transition-colors mb-2">
+          <Link to={rotaVoltarLista} className="inline-flex items-center gap-1 text-sm text-muted hover:text-accent transition-colors mb-2">
             <ArrowLeft className="w-4 h-4" /> Voltar para pedidos
           </Link>
           <h1 className="text-2xl font-bold text-ink">Editar pedido</h1>
@@ -136,7 +132,7 @@ export function EditarPedido() {
             {erroCarregamento}
           </div>
           <div className="flex justify-center pb-4">
-            <Link to="/app/pedidos" className="px-4 py-2.5 rounded-lg text-ink border border-line hover:bg-canvas text-sm font-medium">
+            <Link to={rotaVoltarLista} className="px-4 py-2.5 rounded-lg text-ink border border-line hover:bg-canvas text-sm font-medium">
               Voltar para pedidos
             </Link>
           </div>
@@ -145,7 +141,7 @@ export function EditarPedido() {
     );
   }
 
-  const podeEnviar = podeEnviarArquivoStl(valores.estado, perfilLogado);
+  const podeEnviar = podeEnviarArquivo(perfilLogado, valores.estado);
 
   return (
     <PedidoForm
