@@ -9,6 +9,7 @@ export default defineConfig({
       '/auth': 'http://localhost:8081',
       '/pedidos': 'http://localhost:8081',
       '/usuarios': 'http://localhost:8081',
+      '/notificacoes': 'http://localhost:8081',
     },
   },
 })
